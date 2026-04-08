@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Flask / app data
+users.json
+*_domains.json
+*.log
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/

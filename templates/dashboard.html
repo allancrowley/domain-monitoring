@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Domain Monitor{% endblock %}
+
+{% block body %}
+<div class="container">
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for category, message in messages %}
+          <li class="flash flash-{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card stat-total">
+      <div class="stat-value">{{ total }}</div>
+      <div class="stat-label">Total Domains</div>
+    </div>
+    <div class="stat-card stat-live">
+      <div class="stat-value">{{ live }}</div>
+      <div class="stat-label">Live</div>
+    </div>
+    <div class="stat-card stat-down">
+      <div class="stat-value">{{ down }}</div>
+      <div class="stat-label">Down</div>
+    </div>
+  </div>
+
+  <!-- Add Domain / Bulk Upload -->
+  <div class="input-row">
+    <!-- Single domain -->
+    <div class="input-card">
+      <h3>Add Single Domain</h3>
+      <form method="POST" action="{{ url_for('add_domain') }}" class="inline-form">
+        <input
+          type="text"
+          name="domain"
+          placeholder="e.g. example.com"
+          required
+        />
+        <button type="submit" class="btn btn-success">Add</button>
+      </form>
+    </div>
+
+    <!-- Bulk upload -->
+    <div class="input-card">
+      <h3>Bulk Upload Domains</h3>
+      <form method="POST" action="{{ url_for('bulk_upload') }}" enctype="multipart/form-data" class="inline-form">
+        <input type="file" name="file" accept=".txt" required />
+        <button type="submit" class="btn btn-warning">Upload</button>
+      </form>
+      <p class="text-muted" style="margin-top:0.5rem;">
+        .txt file · one domain per line · max 100
+      </p>
+    </div>
+  </div>
+
+  <!-- Domain Table -->
+  <div class="scan-bar">
+    <h2>Your Domains</h2>
+    <form method="POST" action="{{ url_for('scan') }}">
+      <button type="submit" class="btn btn-primary" {% if not domains %}disabled{% endif %}>
+        ↻ Scan All
+      </button>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    {% if domains %}
+    <table>
+      <thead>
+        <tr>
+          <th>Domain</th>
+          <th>Status</th>
+          <th>SSL Expiration</th>
+          <th>SSL Issuer</th>
+          <th>Last Checked</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in domains %}
+        <tr>
+          <td>
+            <span class="domain-name">{{ d.domain }}</span>
+          </td>
+          <td>
+            {% set s = d.status %}
+            {% if s == 'Live' %}
+              <span class="badge badge-live">● Live</span>
+            {% elif s == 'Pending' %}
+              <span class="badge badge-pending">○ Pending</span>
+            {% elif s == 'Error' %}
+              <span class="badge badge-error">✕ Error</span>
+            {% else %}
+              <span class="badge badge-down">✕ {{ s }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if d.ssl_expiration == 'N/A' %}
+              <span class="text-muted">N/A</span>
+            {% else %}
+              {{ d.ssl_expiration }}
+            {% endif %}
+          </td>
+          <td>
+            {% if d.ssl_issuer == 'N/A' %}
+              <span class="text-muted">N/A</span>
+            {% else %}
+              {{ d.ssl_issuer }}
+            {% endif %}
+          </td>
+          <td>
+            <span class="last-checked">{{ d.get('last_checked', 'Never') }}</span>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('delete_domain') }}"
+                  onsubmit="return confirm('Remove {{ d.domain }}?')">
+              <input type="hidden" name="domain" value="{{ d.domain }}" />
+              <button type="submit" class="btn btn-danger" style="padding:0.3rem 0.7rem;font-size:0.8rem;">
+                Remove
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🔍</div>
+      <p>No domains yet. Add a domain above to start monitoring.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

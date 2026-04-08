@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Login — Domain Monitor{% endblock %}
+
+{% block body %}
+<div class="container-sm">
+  <div class="auth-header">
+    <div class="logo">Domain Monitor</div>
+    <p>Sign in to access your dashboard</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <ul class="flash-list">
+        {% for category, message in messages %}
+          <li class="flash flash-{{ category }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endwith %}
+
+  <div class="card">
+    <div class="card-title">Sign In</div>
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Your username"
+          autocomplete="username"
+          required
+        />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Your password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+    </form>
+  </div>
+
+  <div class="auth-footer">
+    Don't have an account? <a href="{{ url_for('register') }}">Register</a>
+  </div>
+</div>
+{% endblock %}

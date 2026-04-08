@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Domain Monitor{% endblock %}</title>
+  <style>
+    /* ── Nord Palette ────────────────────────────────────── */
+    :root {
+      --n0:  #2E3440;
+      --n1:  #3B4252;
+      --n2:  #434C5E;
+      --n3:  #4C566A;
+      --n4:  #D8DEE9;
+      --n5:  #E5E9F0;
+      --n6:  #ECEFF4;
+      --n7:  #8FBCBB;
+      --n8:  #88C0D0;
+      --n9:  #81A1C1;
+      --n10: #5E81AC;
+      --n11: #BF616A;
+      --n12: #D08770;
+      --n13: #EBCB8B;
+      --n14: #A3BE8C;
+      --n15: #B48EAD;
+    }
+
+    /* ── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--n0);
+      color: var(--n4);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    a { color: var(--n8); text-decoration: none; }
+    a:hover { color: var(--n6); }
+
+    /* ── Navbar ───────────────────────────────────────────── */
+    .navbar {
+      background: var(--n1);
+      border-bottom: 1px solid var(--n2);
+      padding: 0 2rem;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .navbar-brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--n8);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .navbar-brand .dot {
+      width: 10px; height: 10px;
+      background: var(--n14);
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .navbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .navbar-nav .user-badge {
+      color: var(--n4);
+      font-size: 0.875rem;
+    }
+
+    .navbar-nav .user-badge span {
+      color: var(--n8);
+      font-weight: 600;
+    }
+
+    /* ── Container ────────────────────────────────────────── */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    .container-sm {
+      max-width: 440px;
+      margin: 4rem auto;
+      padding: 0 1rem;
+    }
+
+    /* ── Cards ────────────────────────────────────────────── */
+    .card {
+      background: var(--n1);
+      border: 1px solid var(--n2);
+      border-radius: 10px;
+      padding: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--n6);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── Forms ────────────────────────────────────────────── */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--n4);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="file"] {
+      width: 100%;
+      padding: 0.6rem 0.9rem;
+      background: var(--n2);
+      border: 1px solid var(--n3);
+      border-radius: 6px;
+      color: var(--n6);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--n9);
+      box-shadow: 0 0 0 3px rgba(129, 161, 193, 0.2);
+    }
+
+    input[type="file"] {
+      cursor: pointer;
+      padding: 0.45rem 0.9rem;
+    }
+
+    input::placeholder { color: var(--n3); }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.2rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary  { background: var(--n10); color: var(--n6); }
+    .btn-success  { background: var(--n14); color: var(--n0); }
+    .btn-warning  { background: var(--n13); color: var(--n0); }
+    .btn-danger   { background: var(--n11); color: var(--n6); }
+    .btn-secondary{ background: var(--n3);  color: var(--n6); }
+    .btn-full     { width: 100%; justify-content: center; padding: 0.7rem; }
+
+    /* ── Flash Messages ───────────────────────────────────── */
+    .flash-list { list-style: none; margin-bottom: 1.5rem; }
+
+    .flash {
+      padding: 0.75rem 1.1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      border-left: 4px solid;
+    }
+
+    .flash-success {
+      background: rgba(163, 190, 140, 0.15);
+      border-color: var(--n14);
+      color: var(--n14);
+    }
+
+    .flash-error {
+      background: rgba(191, 97, 106, 0.15);
+      border-color: var(--n11);
+      color: var(--n11);
+    }
+
+    /* ── Stats Row ────────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--n1);
+      border: 1px solid var(--n2);
+      border-radius: 10px;
+      padding: 1.2rem 1.5rem;
+      text-align: center;
+    }
+
+    .stat-card .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--n3);
+      margin-top: 0.3rem;
+    }
+
+    .stat-total  .stat-value { color: var(--n8); }
+    .stat-live   .stat-value { color: var(--n14); }
+    .stat-down   .stat-value { color: var(--n11); }
+
+    /* ── Input Row ────────────────────────────────────────── */
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 680px) {
+      .input-row { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr; }
+    }
+
+    .input-card {
+      background: var(--n1);
+      border: 1px solid var(--n2);
+      border-radius: 10px;
+      padding: 1.3rem 1.5rem;
+    }
+
+    .input-card h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--n9);
+      margin-bottom: 0.8rem;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .inline-form input { flex: 1; }
+
+    /* ── Scan Bar ─────────────────────────────────────────── */
+    .scan-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .scan-bar h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--n6);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* ── Table ────────────────────────────────────────────── */
+    .table-wrap {
+      background: var(--n1);
+      border: 1px solid var(--n2);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--n2);
+    }
+
+    th {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--n9);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      border-top: 1px solid var(--n2);
+      vertical-align: middle;
+    }
+
+    tr:hover td { background: rgba(76, 86, 106, 0.3); }
+
+    .domain-name {
+      color: var(--n6);
+      font-weight: 600;
+    }
+
+    .last-checked {
+      font-size: 0.78rem;
+      color: var(--n3);
+    }
+
+    /* ── Status Badges ────────────────────────────────────── */
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-live    { background: rgba(163,190,140,.2); color: var(--n14); border: 1px solid var(--n14); }
+    .badge-down    { background: rgba(191,97,106,.2);  color: var(--n11); border: 1px solid var(--n11); }
+    .badge-pending { background: rgba(235,203,139,.2); color: var(--n13); border: 1px solid var(--n13); }
+    .badge-error   { background: rgba(208,135,112,.2); color: var(--n12); border: 1px solid var(--n12); }
+
+    /* ── Empty State ──────────────────────────────────────── */
+    .empty-state {
+      padding: 3rem;
+      text-align: center;
+      color: var(--n3);
+    }
+
+    .empty-state .empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-state p { font-size: 0.95rem; }
+
+    /* ── Auth page ────────────────────────────────────────── */
+    .auth-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .auth-header .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--n8);
+    }
+
+    .auth-header p {
+      color: var(--n3);
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 1.2rem;
+      font-size: 0.875rem;
+      color: var(--n3);
+    }
+
+    /* ── Misc ─────────────────────────────────────────────── */
+    .text-muted { color: var(--n3); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+{% if session.get('username') %}
+<nav class="navbar">
+  <div class="navbar-brand">
+    <span class="dot"></span>
+    Domain Monitor
+  </div>
+  <div class="navbar-nav">
+    <span class="user-badge">Signed in as <span>{{ session['username'] }}</span></span>
+    <a href="{{ url_for('logout') }}" class="btn btn-secondary">Logout</a>
+  </div>
+</nav>
+{% endif %}
+
+{% block body %}{% endblock %}
+
+</body>
+</html>
